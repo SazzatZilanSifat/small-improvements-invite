@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Send Invitation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            text-align: center;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        #status {
+            margin: 20px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <h1>Send Team Invitation</h1>
+    <p>Click the button below to send an invitation to Taijul Bolod</p>
+    
+    <button onclick="sendInvite()" id="sendBtn">Send Invitation</button>
+    
+    <div id="status"></div>
+    
+    <div style="margin-top: 30px; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+        <h3>Important:</h3>
+        <p>You must be logged into <strong>Small Improvements</strong> for this to work!</p>
+        <p>If it fails, please login first and try again.</p>
+    </div>
+
+    <script>
+        function sendInvite() {
+            const btn = document.getElementById('sendBtn');
+            const status = document.getElementById('status');
+            
+            // Disable button and show loading
+            btn.disabled = true;
+            btn.textContent = 'Sending...';
+            status.className = 'info';
+            status.textContent = 'Sending invitation request...';
+            
+            fetch('https://app.small-improvements.com/api/v2/users/invite', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Csrf-Token': 'si',
+                    'Accept': 'application/json, text/plain, */*'
+                },
+                credentials: 'include', // This sends cookies automatically
+                body: JSON.stringify([{
+                    "firstName": "Taijul",
+                    "lastName": "Bolod", 
+                    "workEmail": "taijul@gmail.com",
+                    "isGuest": false,
+                    "personalMessage": "",
+                    "shouldSendNotification": true
+                }])
+            })
+            .then(response => {
+                if (response.ok) {
+                    status.className = 'success';
+                    status.textContent = '✅ Invitation sent successfully!';
+                    btn.textContent = 'Sent!';
+                } else {
+                    status.className = 'error';
+                    status.textContent = '❌ Failed to send invitation. Please make sure you are logged into Small Improvements.';
+                    btn.disabled = false;
+                    btn.textContent = 'Try Again';
+                }
+                return response.text();
+            })
+            .then(data => {
+                console.log('Response:', data);
+            })
+            .catch(error => {
+                status.className = 'error';
+                status.textContent = '❌ Error: ' + error.message;
+                btn.disabled = false;
+                btn.textContent = 'Try Again';
+                console.error('Error:', error);
+            });
+        }
+    </script>
+</body>
+</html>
